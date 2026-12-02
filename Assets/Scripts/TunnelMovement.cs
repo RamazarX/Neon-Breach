@@ -53,8 +53,10 @@ public class TunnelMovement : MonoBehaviour
 
     void Start()
     {
-        anim = GetComponentInChildren<Animator>();
-        if (anim != null) anim.Rebind();
+        if (playerModel != null)
+        {
+            anim = playerModel.GetComponent<Animator>();
+        }
 
         if (playerModel != null)
         {
@@ -77,11 +79,10 @@ public class TunnelMovement : MonoBehaviour
     void Update()
     {
         if (isFinished) return;
-
+        HandleDashTimer();
+        HandleJumpPhysics();
         UpdateProgress();
         HandleMovement();
-        HandleJumpPhysics();
-        HandleDashTimer();
         HandleKeyboardInput();
     }
 
@@ -116,7 +117,11 @@ public class TunnelMovement : MonoBehaviour
         float horizontalInput = 0f;
         if (isMovingLeft) horizontalInput = -1f;
         if (isMovingRight) horizontalInput = 1f;
-        if (horizontalInput == 0f) horizontalInput = Input.GetAxis("Horizontal");
+        if (horizontalInput == 0f)
+        {
+            if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) horizontalInput = -1f;
+            else if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) horizontalInput = 1f;
+        }
 
         transform.Rotate(Vector3.forward, horizontalInput * rotationSpeed * Time.deltaTime);
     }
